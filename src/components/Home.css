@@ -1,0 +1,69 @@
+/* Home.css */
+.home {
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Secciones */
+.featured-section,
+.deals-section,
+.all-products-section {
+  padding: 3rem 0;
+}
+
+.featured-section {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.deals-section {
+  background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+}
+
+.all-products-section {
+  background: white;
+}
+
+.featured-section h2,
+.deals-section h2,
+.all-products-section h2 {
+  color: var(--kemba-green);
+  text-align: center;
+  margin-bottom: 2rem;
+  font-size: 2.5rem;
+  font-weight: 700;
+  position: relative;
+}
+
+.featured-section h2::after,
+.deals-section h2::after,
+.all-products-section h2::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 4px;
+  background: var(--kemba-orange);
+  border-radius: 2px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .featured-section,
+  .deals-section,
+  .all-products-section {
+    padding: 2rem 0;
+  }
+  
+  .featured-section h2,
+  .deals-section h2,
+  .all-products-section h2 {
+    font-size: 2rem;
+  }
+}

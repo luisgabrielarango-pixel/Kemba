@@ -1,0 +1,139 @@
+.toast-container {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 9999;
+  max-width: 400px;
+  width: 100%;
+  pointer-events: none;
+}
+
+.toast {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  margin-bottom: 0.75rem;
+  border-left: 4px solid;
+  pointer-events: auto;
+  animation: toastSlideIn 0.3s ease-out;
+  overflow: hidden;
+}
+
+.toast--success {
+  border-left-color: #10b981;
+  background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+  border: 2px solid #10b981;
+  box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+}
+
+.toast--error {
+  border-left-color: #ef4444;
+}
+
+.toast--warning {
+  border-left-color: #f59e0b;
+}
+
+.toast--info {
+  border-left-color: #3b82f6;
+}
+
+.toast__content {
+  display: flex;
+  align-items: center;
+  padding: 1rem;
+  gap: 0.75rem;
+}
+
+.toast__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: bold;
+  color: white;
+  flex-shrink: 0;
+}
+
+.toast--success .toast__icon {
+  background-color: #10b981;
+}
+
+.toast--error .toast__icon {
+  background-color: #ef4444;
+}
+
+.toast--warning .toast__icon {
+  background-color: #f59e0b;
+}
+
+.toast--info .toast__icon {
+  background-color: #3b82f6;
+}
+
+.toast__message {
+  flex: 1;
+  color: #374151;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.toast--success .toast__message {
+  font-weight: 600;
+  font-size: 15px;
+  color: #065f46;
+}
+
+.toast__close {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.toast__close:hover {
+  color: #6b7280;
+  background-color: #f3f4f6;
+}
+
+@keyframes toastSlideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .toast-container {
+    left: 1rem;
+    right: 1rem;
+    max-width: none;
+  }
+  
+  .toast__content {
+    padding: 0.875rem;
+    gap: 0.5rem;
+  }
+  
+  .toast__message {
+    font-size: 13px;
+  }
+}

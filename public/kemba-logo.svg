@@ -1,0 +1,37 @@
+<svg viewBox="0 0 700 350" xmlns="http://www.w3.org/2000/svg">
+  <!-- Huella de perro (dorada/amarilla) - exacta como en la imagen -->
+  <g transform="translate(120, 60)">
+    <!-- Almohadilla principal (grande, abajo) -->
+    <ellipse cx="40" cy="70" rx="28" ry="40" fill="#d4af37"/>
+    <!-- Dedos superiores (4 óvalos) -->
+    <ellipse cx="15" cy="25" rx="14" ry="20" fill="#d4af37"/>
+    <ellipse cx="40" cy="15" rx="14" ry="20" fill="#d4af37"/>
+    <ellipse cx="65" cy="25" rx="14" ry="20" fill="#d4af37"/>
+    <ellipse cx="80" cy="40" rx="12" ry="17" fill="#d4af37"/>
+  </g>
+  
+  <!-- Cabeza de perro (lila/morada) - exacta como en la imagen -->
+  <g transform="translate(320, 60)">
+    <!-- Cabeza principal (forma redondeada) -->
+    <ellipse cx="45" cy="45" rx="42" ry="38" fill="#b19cd9"/>
+    <!-- Hocico alargado -->
+    <ellipse cx="75" cy="58" rx="22" ry="15" fill="#b19cd9"/>
+    <!-- Ojos -->
+    <circle cx="35" cy="38" r="4" fill="#6b6b6b"/>
+    <circle cx="55" cy="38" r="4" fill="#6b6b6b"/>
+    <!-- Sonrisa curvada -->
+    <path d="M 65 70 Q 75 78 85 70" stroke="#6b6b6b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g>
+  
+  <!-- Letra K grande (gris) - exacta como en la imagen -->
+  <g transform="translate(60, 180)">
+    <rect x="0" y="0" width="25" height="80" fill="#c0c0c0"/>
+    <polygon points="25,0 65,0 45,32 25,32" fill="#c0c0c0"/>
+    <polygon points="25,48 45,48 65,80 25,80" fill="#c0c0c0"/>
+  </g>
+  
+  <!-- Texto "PET PRODUCTS STORE" - exacto como en la imagen -->
+  <text x="120" y="240" font-family="Arial, sans-serif" font-size="36" font-weight="600" fill="#a594c4" letter-spacing="4px">
+    PET PRODUCTS STORE
+  </text>
+</svg>

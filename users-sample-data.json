@@ -1,0 +1,147 @@
+[
+  {
+    "email": "admin@kemba.com",
+    "password": "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LeYRS27QvFJu6azGO",
+    "firstName": "Admin",
+    "lastName": "Kemba",
+    "phone": "+34 612 345 678",
+    "address": {
+      "street": "Calle de las Mascotas 123",
+      "city": "Madrid",
+      "state": "Madrid", 
+      "zipCode": "28001",
+      "country": "España"
+    },
+    "role": "admin",
+    "membershipType": "vip",
+    "preferences": {
+      "petTypes": ["perro", "gato"],
+      "notifications": {
+        "email": true,
+        "sms": false,
+        "promotions": true
+      }
+    },
+    "orders": [],
+    "wishlist": [],
+    "cart": [],
+    "isActive": true,
+    "emailVerified": true
+  },
+  {
+    "email": "maria.garcia@example.com",
+    "password": "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LeYRS27QvFJu6azGO",
+    "firstName": "María",
+    "lastName": "García",
+    "phone": "+34 687 654 321",
+    "address": {
+      "street": "Avenida de los Animales 456",
+      "city": "Barcelona",
+      "state": "Cataluña",
+      "zipCode": "08001",
+      "country": "España"
+    },
+    "role": "customer",
+    "membershipType": "premium",
+    "preferences": {
+      "petTypes": ["gato"],
+      "notifications": {
+        "email": true,
+        "sms": true,
+        "promotions": false
+      }
+    },
+    "orders": [],
+    "wishlist": [],
+    "cart": [],
+    "isActive": true,
+    "emailVerified": true
+  },
+  {
+    "email": "carlos.lopez@example.com",
+    "password": "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LeYRS27QvFJu6azGO",
+    "firstName": "Carlos",
+    "lastName": "López",
+    "phone": "+34 654 987 321",
+    "address": {
+      "street": "Plaza de los Perros 789",
+      "city": "Valencia",
+      "state": "Valencia",
+      "zipCode": "46001", 
+      "country": "España"
+    },
+    "role": "customer",
+    "membershipType": "basic",
+    "preferences": {
+      "petTypes": ["perro"],
+      "notifications": {
+        "email": true,
+        "sms": false,
+        "promotions": true
+      }
+    },
+    "orders": [],
+    "wishlist": [],
+    "cart": [],
+    "isActive": true,
+    "emailVerified": true
+  },
+  {
+    "email": "ana.martinez@example.com",
+    "password": "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LeYRS27QvFJu6azGO",
+    "firstName": "Ana",
+    "lastName": "Martínez",
+    "phone": "+34 611 222 333",
+    "address": {
+      "street": "Calle de los Veterinarios 321",
+      "city": "Sevilla",
+      "state": "Andalucía",
+      "zipCode": "41001",
+      "country": "España"
+    },
+    "role": "customer",
+    "membershipType": "vip",
+    "preferences": {
+      "petTypes": ["perro", "gato", "ave"],
+      "notifications": {
+        "email": true,
+        "sms": true,
+        "promotions": true
+      }
+    },
+    "orders": [],
+    "wishlist": [],
+    "cart": [],
+    "isActive": true,
+    "emailVerified": true
+  },
+  {
+    "email": "pedro.sanchez@example.com",
+    "password": "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LeYRS27QvFJu6azGO",
+    "firstName": "Pedro",
+    "lastName": "Sánchez",
+    "phone": "+34 699 888 777",
+    "address": {
+      "street": "Paseo de las Mascotas 654",
+      "city": "Bilbao",
+      "state": "País Vasco",
+      "zipCode": "48001",
+      "country": "España"
+    },
+    "role": "customer",
+    "membershipType": "basic",
+    "preferences": {
+      "petTypes": ["pez"],
+      "notifications": {
+        "email": false,
+        "sms": false,
+        "promotions": false
+      }
+    },
+    "orders": [],
+    "wishlist": [],
+    "cart": [],
+    "isActive": true,
+    "emailVerified": false
+  }
+]
