@@ -22,8 +22,9 @@
 .toast--success {
   border-left-color: #10b981;
   background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
-  border: 2px solid #10b981;
-  box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+  border: 3px solid #10b981;
+  box-shadow: 0 12px 30px rgba(16, 185, 129, 0.4);
+  animation: toastSlideIn 0.3s ease-out, toastCelebrate 0.6s ease-in-out;
 }
 
 .toast--error {
@@ -83,8 +84,11 @@
 
 .toast--success .toast__message {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 16px;
   color: #065f46;
+  white-space: pre-line;
+  text-align: center;
+  line-height: 1.4;
 }
 
 .toast__close {
@@ -117,6 +121,27 @@
   to {
     transform: translateX(0);
     opacity: 1;
+  }
+}
+
+@keyframes toastCelebrate {
+  0%, 100% { 
+    transform: translateX(0) scale(1); 
+  }
+  15% { 
+    transform: translateX(-2px) scale(1.02); 
+  }
+  30% { 
+    transform: translateX(2px) scale(1.02); 
+  }
+  45% { 
+    transform: translateX(-1px) scale(1.01); 
+  }
+  60% { 
+    transform: translateX(1px) scale(1.01); 
+  }
+  75% { 
+    transform: translateX(0) scale(1); 
   }
 }
 

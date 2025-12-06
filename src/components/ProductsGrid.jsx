@@ -6,18 +6,36 @@ import './ProductsGrid.css';
 
 const ProductCard = ({ product, showDiscount = false, onProductClick }) => {
   const { actions } = useApp();
-  const { showSuccess } = useToast();
+  const { showSuccess, showError } = useToast();
+  
+  // Debug logs (simplificados)
+  // console.log('ProductCard render:', { product: product.name, hasActions: !!actions });
 
   const handleAddToCart = (e) => {
     e.preventDefault();
-    actions.addToCart({
-      id: product._id,
-      name: product.name,
-      price: product.price,
-      image: product.images?.[0]?.url || `https://picsum.photos/400/400?random=${product._id}`,
-      brand: product.brand
-    });
-    showSuccess(`${product.name} agregado al carrito`, 3000);
+    e.stopPropagation();
+    
+    try {
+      // Crear un item simple para el carrito
+      const cartItem = {
+        id: product._id,
+        name: product.name,
+        price: product.price,
+        image: product.images?.[0]?.url || '/placeholder.jpg',
+        brand: product.brand || 'Sin marca'
+      };
+      
+      // Verificar que actions existe
+      if (actions && actions.addToCart) {
+        actions.addToCart(cartItem);
+        showSuccess(`${product.name} agregado al carrito`);
+      } else {
+        alert('Error: No se pudo agregar al carrito');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      alert('Error al agregar producto');
+    }
   };
 
   const formatPrice = (price) => {
@@ -60,13 +78,13 @@ const ProductCard = ({ product, showDiscount = false, onProductClick }) => {
           {[...Array(5)].map((_, i) => (
             <span 
               key={i} 
-              className={`star ${i < Math.floor(product.rating?.average || 0) ? 'filled' : ''}`}
+              className="star empty"
             >
-              ⭐
+              ☆
             </span>
           ))}
-          <span className="rating-count">
-            ({product.rating?.count || 0})
+          <span className="rating-text">
+            Ninguna persona lo ha calificado aún
           </span>
         </div>
         
@@ -86,9 +104,13 @@ const ProductCard = ({ product, showDiscount = false, onProductClick }) => {
             className="add-to-cart-btn"
             onClick={handleAddToCart}
             disabled={product.stock <= 0}
+            style={{ opacity: product.stock <= 0 ? 0.5 : 1 }}
           >
             {product.stock > 0 ? 'Agregar al Carrito' : 'Sin Stock'}
           </button>
+          <div style={{ fontSize: '10px', color: '#666' }}>
+            Stock: {product.stock || 0} | ID: {product._id}
+          </div>
         </div>
         
         {product.stock <= product.minStock && product.stock > 0 && (

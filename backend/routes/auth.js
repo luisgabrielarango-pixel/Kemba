@@ -60,16 +60,16 @@ router.post('/register', async (req, res) => {
       });
     }
 
-    // Encriptar contraseña
-    const saltRounds = 12;
-    const hashedPassword = await bcrypt.hash(password, saltRounds);
+    // Hashear la contraseña manualmente para evitar problemas con el middleware
+    const bcrypt = require('bcrypt');
+    const hashedPassword = await bcrypt.hash(password, 12);
 
-    // Crear usuario
+    // Crear usuario con contraseña ya hasheada
     const user = new User({
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       email: email.toLowerCase().trim(),
-      password: hashedPassword,
+      password: hashedPassword, // Usar contraseña ya hasheada
       phone: phone ? phone.trim() : undefined,
       address: address || {},
       membershipType: membershipType,
@@ -101,14 +101,16 @@ router.post('/register', async (req, res) => {
     // Responder sin la contraseña
     const userResponse = {
       _id: user._id,
-      name: user.name,
+      firstName: user.firstName,
+      lastName: user.lastName,
       email: user.email,
       phone: user.phone,
+      membershipType: user.membershipType,
       createdAt: user.createdAt
     };
 
     res.status(201).json({
-      message: 'Usuario registrado exitosamente',
+      message: `¡Registro exitoso! Bienvenido ${user.firstName} ${user.lastName}`,
       user: userResponse,
       token
     });
@@ -240,9 +242,40 @@ router.get('/profile', authenticateToken, async (req, res) => {
 });
 
 // Actualizar perfil del usuario
+// Obtener perfil de usuario
+router.get('/profile', authenticateToken, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.userId).select('-password');
+    if (!user) {
+      return res.status(404).json({ 
+        message: 'Usuario no encontrado' 
+      });
+    }
+
+    res.json({
+      user: user.getPublicProfile()
+    });
+
+  } catch (error) {
+    console.error('Error obteniendo perfil:', error);
+    res.status(500).json({ 
+      message: 'Error interno del servidor' 
+    });
+  }
+});
+
+// Actualizar perfil de usuario
 router.put('/profile', authenticateToken, async (req, res) => {
   try {
-    const { name, phone } = req.body;
+    const { 
+      firstName, 
+      lastName, 
+      phone, 
+      address, 
+      preferences,
+      dateOfBirth,
+      gender
+    } = req.body;
     
     const user = await User.findById(req.user.userId);
     if (!user) {
@@ -251,28 +284,123 @@ router.put('/profile', authenticateToken, async (req, res) => {
       });
     }
 
+    // Validar nombres si se proporcionan
+    if (firstName && !/^[a-zA-ZáéíóúñÁÉÍÓÚÑ\s]+$/.test(firstName.trim())) {
+      return res.status(400).json({ 
+        message: 'El nombre solo puede contener letras y espacios' 
+      });
+    }
+
+    if (lastName && !/^[a-zA-ZáéíóúñÁÉÍÓÚÑ\s]+$/.test(lastName.trim())) {
+      return res.status(400).json({ 
+        message: 'El apellido solo puede contener letras y espacios' 
+      });
+    }
+
     // Actualizar campos
-    if (name) user.name = name.trim();
-    if (phone !== undefined) user.phone = phone ? phone.trim() : null;
+    if (firstName) user.firstName = firstName.trim();
+    if (lastName) user.lastName = lastName.trim();
+    if (phone !== undefined) user.phone = phone ? phone.trim() : '';
+    if (dateOfBirth) user.dateOfBirth = new Date(dateOfBirth);
+    if (gender) user.gender = gender;
+
+    // Actualizar dirección
+    if (address) {
+      user.address = {
+        street: address.street ? address.street.trim() : user.address.street,
+        city: address.city ? address.city.trim() : user.address.city,
+        state: address.state ? address.state.trim() : user.address.state,
+        zipCode: address.zipCode ? address.zipCode.trim() : user.address.zipCode,
+        country: address.country ? address.country.trim() : user.address.country
+      };
+    }
+
+    // Actualizar preferencias
+    if (preferences) {
+      if (preferences.petTypes) {
+        user.preferences.petTypes = preferences.petTypes;
+      }
+      if (preferences.notifications) {
+        user.preferences.notifications = {
+          ...user.preferences.notifications,
+          ...preferences.notifications
+        };
+      }
+    }
 
     await user.save();
 
-    const userResponse = {
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      phone: user.phone,
-      lastLogin: user.lastLogin,
-      createdAt: user.createdAt
-    };
-
     res.json({
       message: 'Perfil actualizado exitosamente',
-      user: userResponse
+      user: user.getPublicProfile()
     });
 
   } catch (error) {
     console.error('Error actualizando perfil:', error);
+    
+    if (error.code === 11000) {
+      return res.status(400).json({ 
+        message: 'El email ya está en uso por otro usuario' 
+      });
+    }
+
+    if (error.name === 'ValidationError') {
+      const errorMessages = Object.values(error.errors).map(err => err.message);
+      return res.status(400).json({ 
+        message: errorMessages.join(', ') 
+      });
+    }
+
+    res.status(500).json({ 
+      message: 'Error interno del servidor' 
+    });
+  }
+});
+
+// Cambiar contraseña
+router.put('/change-password', authenticateToken, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ 
+        message: 'Contraseña actual y nueva contraseña son requeridas' 
+      });
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({ 
+        message: 'La nueva contraseña debe tener al menos 6 caracteres' 
+      });
+    }
+
+    const user = await User.findById(req.user.userId);
+    if (!user) {
+      return res.status(404).json({ 
+        message: 'Usuario no encontrado' 
+      });
+    }
+
+    // Verificar contraseña actual
+    const isCurrentPasswordValid = await user.comparePassword(currentPassword);
+    if (!isCurrentPasswordValid) {
+      return res.status(400).json({ 
+        message: 'La contraseña actual es incorrecta' 
+      });
+    }
+
+    // Hashear nueva contraseña
+    const hashedNewPassword = await bcrypt.hash(newPassword, 12);
+    user.password = hashedNewPassword;
+
+    await user.save();
+
+    res.json({
+      message: 'Contraseña actualizada exitosamente'
+    });
+
+  } catch (error) {
+    console.error('Error cambiando contraseña:', error);
     res.status(500).json({ 
       message: 'Error interno del servidor' 
     });

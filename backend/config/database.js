@@ -4,7 +4,10 @@ const connectDB = async () => {
   try {
     console.log('🔄 Conectando a MongoDB...');
     
-    const conn = await mongoose.connect(process.env.MONGODB_URI);
+    const mongoUri = process.env.MONGODB_URI || 'mongodb+srv://luchoarango1720_db_user:FWw7hVEaXrychRdq@kemba.qocn2oy.mongodb.net/kemba_db?retryWrites=true&w=majority';
+    console.log('🔍 URI de MongoDB:', mongoUri ? 'URI encontrada' : 'URI no encontrada');
+    
+    const conn = await mongoose.connect(mongoUri);
 
     console.log(`✅ MongoDB conectado: ${conn.connection.host}`);
     console.log(`📊 Base de datos: ${conn.connection.name}`);

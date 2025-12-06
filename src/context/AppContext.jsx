@@ -129,6 +129,7 @@ function appReducer(state, action) {
           )
         };
       }
+      
       return {
         ...state,
         cart: [...state.cart, { ...action.payload, quantity: 1 }]
@@ -297,7 +298,11 @@ export function AppProvider({ children }) {
 
     // Carrito
     addToCart(product) {
-      dispatch({ type: ActionTypes.ADD_TO_CART, payload: product });
+      try {
+        dispatch({ type: ActionTypes.ADD_TO_CART, payload: product });
+      } catch (error) {
+        console.error('Error in addToCart:', error);
+      }
     },
 
     removeFromCart(productId) {

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useToast } from './Toast';
 import Modal from './Modal';
 import Loading from './Loading';
+import ProductReviews from './ProductReviews';
 import { useApp } from '../context/AppContext';
 import './ProductDetail.css';
 
@@ -10,8 +11,35 @@ const ProductDetail = ({ product, isOpen, onClose }) => {
   const [quantity, setQuantity] = useState(1);
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [activeTab, setActiveTab] = useState('description');
+  const [productWithReviews, setProductWithReviews] = useState(product);
   const { actions } = useApp();
   const { showSuccess, showError } = useToast();
+
+  useEffect(() => {
+    if (product && isOpen) {
+      loadProductReviews();
+    }
+  }, [product, isOpen]);
+
+  const loadProductReviews = async () => {
+    try {
+      const response = await fetch(`/api/products/${product._id}/reviews`);
+      if (response.ok) {
+        const reviewsData = await response.json();
+        setProductWithReviews({
+          ...product,
+          reviews: reviewsData.reviews,
+          rating: {
+            average: reviewsData.reviews.reduce((acc, review) => acc + review.rating, 0) / reviewsData.reviews.length || 0,
+            count: reviewsData.reviews.length
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error loading reviews:', error);
+      setProductWithReviews(product);
+    }
+  };
 
   if (!product) return null;
 
@@ -216,21 +244,10 @@ const ProductDetail = ({ product, isOpen, onClose }) => {
 
               {activeTab === 'reviews' && (
                 <div className="product-detail__reviews">
-                  {product.reviews && product.reviews.length > 0 ? (
-                    product.reviews.map((review, index) => (
-                      <div key={index} className="review">
-                        <div className="review-header">
-                          <span className="reviewer-name">{review.user}</span>
-                          <span className="review-rating">
-                            {renderStars(review.rating)}
-                          </span>
-                        </div>
-                        <p className="review-comment">{review.comment}</p>
-                      </div>
-                    ))
-                  ) : (
-                    <p>Aún no hay reseñas para este producto.</p>
-                  )}
+                  <ProductReviews 
+                    product={productWithReviews}
+                    onReviewAdded={loadProductReviews}
+                  />
                 </div>
               )}
             </div>

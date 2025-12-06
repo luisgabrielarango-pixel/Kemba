@@ -1,15 +1,30 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
+import { useToast } from './Toast';
 import Auth from './Auth';
+import Checkout from './Checkout';
+import UserProfile from './UserProfile';
 import './Header.css';
 
 const Header = () => {
   const { state, actions } = useApp();
+  const { showSuccess } = useToast();
   const [searchQuery, setSearchQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showCheckout, setShowCheckout] = useState(false);
+  const [showUserProfile, setShowUserProfile] = useState(false);
   const [authMode, setAuthMode] = useState('login');
   const [showUserMenu, setShowUserMenu] = useState(false);
+
+  // Función para cerrar sesión con confirmación
+  const handleLogout = () => {
+    if (window.confirm('¿Estás seguro de que deseas cerrar sesión?')) {
+      actions.logout();
+      setShowUserMenu(false);
+      showSuccess('Sesión cerrada correctamente');
+    }
+  };
   const searchRef = useRef(null);
   const userMenuRef = useRef(null);
 
@@ -188,16 +203,22 @@ const Header = () => {
                       <span className="user-email">{state.user?.email}</span>
                     </div>
                     <div className="user-menu-items">
+                      <button 
+                        className="menu-item"
+                        onClick={() => {
+                          setShowUserProfile(true);
+                          setShowUserMenu(false);
+                        }}
+                      >
+                        👤 Mi Perfil
+                      </button>
                       <button className="menu-item">📦 Mis Pedidos</button>
                       <button className="menu-item">❤️ Favoritos</button>
                       <button className="menu-item">⚙️ Configuración</button>
                       <hr className="menu-divider" />
                       <button 
                         className="menu-item logout"
-                        onClick={() => {
-                          actions.logout();
-                          setShowUserMenu(false);
-                        }}
+                        onClick={handleLogout}
                       >
                         🚪 Cerrar Sesión
                       </button>
@@ -278,7 +299,13 @@ const Header = () => {
                           </button>
                         </div>
                         <div className="cart-item-price">
-                          {formatPrice(item.price * item.quantity)}
+                          {item.originalPrice && item.discount > 0 && (
+                            <div className="cart-price-info">
+                              <span className="original-price-small">{formatPrice(item.originalPrice)}</span>
+                              <span className="discount-label">-{item.discount}%</span>
+                            </div>
+                          )}
+                          <div className="final-price">{formatPrice(item.price * item.quantity)}</div>
                         </div>
                       </div>
                       <button 
@@ -295,7 +322,10 @@ const Header = () => {
                   </div>
                   
                   <div className="cart-actions">
-                    <button className="checkout-btn">
+                    <button 
+                      className="checkout-btn"
+                      onClick={() => setShowCheckout(true)}
+                    >
                       Proceder al Pago
                     </button>
                     <button 
@@ -317,6 +347,18 @@ const Header = () => {
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
         initialMode={authMode}
+      />
+
+      {/* Modal de Checkout */}
+      <Checkout 
+        isOpen={showCheckout}
+        onClose={() => setShowCheckout(false)}
+      />
+
+      {/* Modal de Perfil de Usuario */}
+      <UserProfile 
+        isOpen={showUserProfile}
+        onClose={() => setShowUserProfile(false)}
       />
     </header>
   );

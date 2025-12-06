@@ -57,10 +57,14 @@ const Auth = ({ isOpen, onClose, initialMode = 'login' }) => {
     if (mode === 'register') {
       if (!formData.firstName) {
         newErrors.firstName = 'El nombre es requerido';
+      } else if (!/^[a-zA-ZáéíóúñÁÉÍÓÚÑ\s]+$/.test(formData.firstName)) {
+        newErrors.firstName = 'El nombre solo puede contener letras y espacios';
       }
       
       if (!formData.lastName) {
         newErrors.lastName = 'El apellido es requerido';
+      } else if (!/^[a-zA-ZáéíóúñÁÉÍÓÚÑ\s]+$/.test(formData.lastName)) {
+        newErrors.lastName = 'El apellido solo puede contener letras y espacios';
       }
 
       if (!formData.confirmPassword) {
@@ -86,10 +90,12 @@ const Auth = ({ isOpen, onClose, initialMode = 'login' }) => {
     }
 
     setIsLoading(true);
+    console.log('🚀 Iniciando', mode === 'login' ? 'login' : 'registro');
+    console.log('📄 Datos del formulario:', formData);
 
     try {
       if (mode === 'login') {
-        const response = await fetch('http://localhost:5000/api/auth/login', {
+        const response = await fetch('/api/auth/login', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
@@ -114,27 +120,35 @@ const Auth = ({ isOpen, onClose, initialMode = 'login' }) => {
         }
       } else {
         // Registro
-        const response = await fetch('http://localhost:5000/api/auth/register', {
+        const requestData = {
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          email: formData.email,
+          password: formData.password,
+          phone: formData.phone
+        };
+        
+        console.log('📤 Enviando datos de registro:', requestData);
+        
+        const response = await fetch('/api/auth/register', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({
-            firstName: formData.firstName,
-            lastName: formData.lastName,
-            email: formData.email,
-            password: formData.password,
-            phone: formData.phone
-          })
+          body: JSON.stringify(requestData)
         });
 
+        console.log('📨 Respuesta del servidor - Status:', response.status);
+        
         const data = await response.json();
+        console.log('📨 Respuesta del servidor - Data:', data);
 
         if (response.ok) {
           // Auto-login después del registro
           localStorage.setItem('kemba_token', data.token);
           actions.setUser(data.user);
-          showSuccess(`¡Registro correcto! Bienvenido ${data.user.firstName} ${data.user.lastName}, tu cuenta ha sido creada exitosamente.`, 6000);
+          showSuccess(`🎉 ¡REGISTRO EXITOSO! 🎉\nBienvenido ${data.user.firstName} ${data.user.lastName}\nTu cuenta ha sido creada correctamente.`, 8000);
+          console.log('✅ Usuario registrado exitosamente:', data.user);
           onClose();
           resetForm();
         } else {
